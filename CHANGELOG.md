@@ -15,12 +15,16 @@
 - `citydb_pkg.delete_feature` terminates contained subfeatures that are kept because other features still contain
   them, if all these features are terminated.
 - The upgrade runs in a single transaction, so a failed upgrade leaves the database unchanged.
-- PostGIS 3.3 is now the minimum supported version.
+- PostgreSQL 15 and PostGIS 3.3 are now the minimum supported versions. The setup and upgrade scripts check the PostgreSQL version.
 
 ### Fixed
 - Fixed `GenericThematicSurface` not being treated as a top-level feature and updated the corresponding metadata in the
   `objectclass` table.
 - Fixed the schema mapping of `AbstractObject` defining `codeSpace` as child of `objectId` instead of `identifier`.
+- Fixed `citydb_pkg.terminate_feature` overwriting the termination date of already terminated features.
+- Fixed 2D spatial predicates failing on solids and multi-solids.
+- Fixed `citydb_pkg.delete_property` scanning the entire `property` table when deleting many nested properties.
+- Fixed `citydb_pkg.terminate_feature` scanning the entire `property` table when terminating many features.
 - The upgrade now also applies schema changes of earlier releases that were missing from previous upgrade scripts,
   including the `envelope` type of the `feature_changelog` table, which could make the changelog trigger fail.
 
