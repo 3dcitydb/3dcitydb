@@ -909,11 +909,19 @@ BEGIN
   INTO
     child_feature_ids
   FROM
-    property p,
     unnest(terminated_ids) AS a(a_id)
+  CROSS JOIN LATERAL (
+    SELECT
+      p.val_feature_id
+    FROM
+      property p
+    WHERE
+      p.feature_id = a.a_id
+      AND p.val_relation_type = 1
+    OFFSET 0
+  ) p
   WHERE
-    p.feature_id = a.a_id AND val_relation_type = 1
-    AND NOT (p.val_feature_id = ANY(current_ids));
+    NOT (p.val_feature_id = ANY(current_ids));
 
   IF -1 = ALL(child_feature_ids) IS NOT NULL THEN
     PERFORM
