@@ -14,8 +14,9 @@
   terminated feature is terminated itself. The `cascade` parameter was removed.
 - `citydb_pkg.delete_feature` terminates contained subfeatures that are kept because other features still contain
   them, if all these features are terminated.
-- The upgrade runs in a single transaction, so a failed upgrade leaves the database unchanged.
-- PostgreSQL 15 and PostGIS 3.3 are now the minimum supported versions. The setup and upgrade scripts check the PostgreSQL version.
+- The 3DCityDB upgrade runs in a single transaction, so a failed upgrade leaves the database unchanged.
+- PostgreSQL 15 and PostGIS 3.3 are now the minimum supported versions. The setup and upgrade scripts check the
+  PostgreSQL version.
 
 ### Fixed
 - Fixed `GenericThematicSurface` not being treated as a top-level feature and updated the corresponding metadata in the
