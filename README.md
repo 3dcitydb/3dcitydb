@@ -186,6 +186,12 @@ Enterprise Edition:
       --build-arg BASEIMAGE_NAME=container-registry.oracle.com/database/enterprise \
       --build-arg BASEIMAGE_TAG=latest .
 
+To use Select AI with the 3DCityDB, start the container with `ENABLE_DBMS_CLOUD=true`. This installs the
+`DBMS_CLOUD` packages, including `DBMS_CLOUD_AI`, creates the SSL wallet with the required certificates and grants
+the packages to the 3DCityDB user. Choosing an AI provider is up to you: allow its host for the 3DCityDB user with
+`DBMS_NETWORK_ACL_ADMIN.APPEND_HOST_ACE`, and create a credential and a profile with `DBMS_CLOUD_AI`. The option
+needs internet access on first start to download the certificates and is not supported for the lite base images.
+
 A comprehensive documentation on how to use the 3D City Database with Docker can be found in the
 [online user manual](https://docs.3dcitydb.org/latest/3dcitydb/docker/).
 

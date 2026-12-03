@@ -128,6 +128,27 @@ EOF
   echo "Setting up 3DCityDB database schema for user '$DB_USER' done."
 fi
 
+
+# DBMS_CLOUD (optional) --------------------------------------------------------
+if [ "${ENABLE_DBMS_CLOUD,,}" = "true" ] || [ "${ENABLE_DBMS_CLOUD,,}" = "yes" ]; then
+  # Skip the setup if it is already done (this script runs on every container start)
+  DBMS_CLOUD_EXISTS=$(sqlplus -S -L system/"$ORACLE_PWD"@"$ORACLE_PDB" <<-EOF
+  SET PAGESIZE 0 FEEDBACK OFF VERIFY OFF HEADING OFF ECHO OFF
+  SELECT COUNT(*) FROM dba_tab_privs WHERE grantee = UPPER('$DB_USER') AND table_name = 'DBMS_CLOUD_AI' AND privilege = 'EXECUTE';
+EOF
+)
+
+  if [ "${DBMS_CLOUD_EXISTS//[[:space:]]/}" = "1" ]; then
+    echo
+    echo "DBMS_CLOUD is already set up for user '$DB_USER'. Skipping setup."
+  else
+    echo
+    echo "ENABLE_DBMS_CLOUD is set. Installing DBMS_CLOUD for user '$DB_USER' ..."
+    source /opt/oracle/3dcitydb-custom/install-dbms-cloud.sh || return 1
+  fi
+fi
+
+
 # Echo info -------------------------------------------------------------------
 cat <<EOF
 

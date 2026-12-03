@@ -19,8 +19,9 @@ COPY . /build
 # Build
 RUN chmod u+x ./gradlew && ./gradlew installDist
 
-# Make init script executable
-RUN chmod +x /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh
+# Make scripts executable
+RUN chmod +x /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh \
+    /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/install-dbms-cloud.sh
 
 # Runtime stage ###############################################################
 # Base image
@@ -35,6 +36,11 @@ WORKDIR /3dcitydb
 COPY --from=builder /build/build/install/3dcitydb/version.txt .
 COPY --from=builder /build/build/install/3dcitydb/oracle/sql-scripts .
 COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh /opt/oracle/scripts/startup/
+
+# Place the DBMS_CLOUD scripts outside startup
+# (so they are NOT auto-executed by Oracle; only used when ENABLE_DBMS_CLOUD=true)
+RUN mkdir -p /opt/oracle/3dcitydb-custom
+COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/ /opt/oracle/3dcitydb-custom/
 
 # Set labels
 LABEL maintainer="Karin Patenge"
