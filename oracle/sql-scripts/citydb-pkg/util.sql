@@ -10,6 +10,8 @@ AUTHID DEFINER
 AS
   FUNCTION citydb_version RETURN version_tab;
   FUNCTION db_metadata RETURN db_info_tab;
+  FUNCTION database_size RETURN NUMBER;
+  FUNCTION table_sizes RETURN table_size_tab;
   FUNCTION get_seq_values (p_seq_name IN VARCHAR2, p_seq_count IN INTEGER) RETURN number_tab;
 END citydb_util;
 /
@@ -66,6 +68,69 @@ AS
     
     RETURN v_metadata;
   END db_metadata;
+
+  /*****************************************************************
+  * Function DATABASE_SIZE
+  *
+  * Return value:
+  *   - NUMBER => Total size in bytes of all segments owned by the
+  *       package owner.
+  ******************************************************************/
+  FUNCTION database_size
+  RETURN NUMBER
+  IS
+    v_size NUMBER;
+  BEGIN
+    SELECT NVL(SUM(bytes), 0) INTO v_size FROM user_segments;
+    RETURN v_size;
+  END database_size;
+
+  /*****************************************************************
+  * Function TABLE_SIZES
+  *
+  * Return value:
+  *   - table_size_tab => Total size in bytes of each table of the package
+  *       owner's schema as table with columns table_name, size_bytes.
+  *       The size includes the indexes, LOBs and spatial index tables.
+  ******************************************************************/
+  FUNCTION table_sizes
+  RETURN table_size_tab
+  IS
+    v_sizes table_size_tab;
+  BEGIN
+    WITH segment_owner AS (
+      SELECT table_name AS segment_name, table_name FROM user_tables
+      UNION
+      SELECT index_name, table_name FROM user_indexes
+      UNION
+      SELECT segment_name, table_name FROM user_lobs
+    ),
+    spatial_index AS (
+      SELECT m.sdo_index_table, i.table_name
+      FROM user_sdo_index_metadata m
+      JOIN user_indexes i ON i.index_name = m.sdo_index_name
+    )
+    SELECT
+      table_size(
+        lower(t.table_name),
+        NVL(SUM(s.bytes), 0)
+      )
+    BULK COLLECT INTO v_sizes
+    FROM
+      user_tables t
+      LEFT JOIN (
+        SELECT COALESCE(x.table_name, o.table_name) AS table_name, s.bytes
+        FROM user_segments s
+        JOIN segment_owner o ON o.segment_name = s.segment_name
+        LEFT JOIN spatial_index x ON x.sdo_index_table = o.table_name
+      ) s ON s.table_name = t.table_name
+    WHERE
+      t.table_name NOT IN (SELECT sdo_index_table FROM user_sdo_index_metadata)
+    GROUP BY
+      t.table_name;
+
+    RETURN v_sizes;
+  END table_sizes;
 
   /*****************************************************************
   * Function GET_SEQ_VALUES

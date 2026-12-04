@@ -98,7 +98,7 @@ System requirements
 -------------------
 Setting up an instance of the 3D City Database requires an existing installation of a PostgreSQL or Oracle database. Currently, only following database versions are supported:
 
-* PostgreSQL >= 14 with PostGIS >= 3.2
+* PostgreSQL >= 15 with PostGIS >= 3.3
 * Oracle AI Database 26ai
 
 It is recommended that you always install the latest patches, minor releases, and security updates for your
@@ -178,9 +178,22 @@ Pre-built images are not provided for Oracle. Instead, you can build an image yo
 
     docker build -f Dockerfile.oracle -t 3dcitydb-oracle .
 
-By default, the image is based on Oracle Database Free. Please use the build arguments `BASEIMAGE_NAME` and
-`BASEIMAGE_TAG` to choose a different base image such as
-`container-registry.oracle.com/database/enterprise`.
+By default, the image is based on Oracle AI Database 26ai Free (`23.26.3.0`). Please use the build arguments
+`BASEIMAGE_NAME` and `BASEIMAGE_TAG` to choose a different base image. For example, to build on the
+Enterprise Edition:
+
+    docker build -f Dockerfile.oracle -t 3dcitydb-oracle \
+      --build-arg BASEIMAGE_NAME=container-registry.oracle.com/database/enterprise \
+      --build-arg BASEIMAGE_TAG=latest .
+
+To use Select AI with the 3DCityDB, start the container with `ENABLE_DBMS_CLOUD=true`. This installs the
+`DBMS_CLOUD` packages, including `DBMS_CLOUD_AI`, creates the SSL wallet with the required certificates, grants
+the packages to the 3DCityDB user and allows this user to connect to any host over HTTPS (port 443). Choosing an
+AI provider is up to you: create a credential and a profile with `DBMS_CLOUD_AI` as the 3DCityDB user. If
+needed, a DBA can restrict this access to specific hosts with `DBMS_NETWORK_ACL_ADMIN`. The option needs internet
+access on first start to download the certificates.
+
+Please note that the option `ENABLE_DBMS_CLOUD` is not supported for the lite base images of Oracle AI Database.
 
 A comprehensive documentation on how to use the 3D City Database with Docker can be found in the
 [online user manual](https://docs.3dcitydb.org/latest/3dcitydb/docker/).

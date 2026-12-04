@@ -6,7 +6,7 @@
 # Fetch & build stage #########################################################
 # ARGS
 ARG BASEIMAGE_NAME='container-registry.oracle.com/database/free'
-ARG BASEIMAGE_TAG='latest'
+ARG BASEIMAGE_TAG='23.26.3.0'
 ARG BUILDER_IMAGE_TAG='21-jdk-jammy'
 
 # Base image
@@ -21,7 +21,7 @@ RUN chmod u+x ./gradlew && ./gradlew installDist
 
 # Make scripts executable
 RUN chmod +x /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh \
-    /build/build/install/3dcitydb/oracle/docker-scripts/install-dbms-cloud.sh
+    /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/install-dbms-cloud.sh
 
 # Runtime stage ###############################################################
 # Base image
@@ -37,10 +37,10 @@ COPY --from=builder /build/build/install/3dcitydb/version.txt .
 COPY --from=builder /build/build/install/3dcitydb/oracle/sql-scripts .
 COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh /opt/oracle/scripts/startup/
 
-# Place install-dbms-cloud.sh outside startup
-# (so it is NOT auto-executed by Oracle; only sourced when ENABLE_SELECT_AI=true)
+# Place the DBMS_CLOUD scripts outside startup
+# (so they are NOT auto-executed by Oracle; only used when ENABLE_DBMS_CLOUD=true)
 RUN mkdir -p /opt/oracle/3dcitydb-custom
-COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/install-dbms-cloud.sh /opt/oracle/3dcitydb-custom/
+COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/ /opt/oracle/3dcitydb-custom/
 
 # Set labels
 LABEL maintainer="Karin Patenge"

@@ -37,6 +37,15 @@ CREATE OR REPLACE TYPE crs_info AS OBJECT (
 CREATE OR REPLACE TYPE crs_info_tab IS TABLE OF crs_info;
 /
 
+CREATE OR REPLACE TYPE table_size AS OBJECT (
+  table_name VARCHAR2(128),
+  size_bytes NUMBER
+);
+/
+
+CREATE OR REPLACE TYPE table_size_tab IS TABLE OF table_size;
+/
+
 CREATE OR REPLACE TYPE number_tab IS TABLE OF NUMBER;
 /
 
