@@ -62,6 +62,22 @@ ALTER SESSION SET CONTAINER = &PDB_NAME;
 GRANT EXECUTE ON DBMS_CLOUD    TO &DB_USER;
 GRANT EXECUTE ON DBMS_CLOUD_AI TO &DB_USER;
 
+-- Allow HTTPS (port 443) to all hosts for the application user, so that
+-- it can call the endpoint of any AI provider
+BEGIN
+  DBMS_NETWORK_ACL_ADMIN.APPEND_HOST_ACE(
+    host        => '*',
+    lower_port  => 443,
+    upper_port  => 443,
+    ace         => xs$ace_type(
+      privilege_list => xs$name_list('http'),
+      principal_name => UPPER('&DB_USER'),
+      principal_type => xs_acl.ptype_db
+    )
+  );
+END;
+/
+
 PROMPT DBMS_CLOUD grants to &DB_USER completed.
 
 PROMPT SYS setup completed successfully.
