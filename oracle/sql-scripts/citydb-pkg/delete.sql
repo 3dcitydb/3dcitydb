@@ -376,8 +376,14 @@ AS
     END IF;
 
     IF address_ids.COUNT > 0 THEN
-      SELECT DISTINCT COLUMN_VALUE BULK COLLECT INTO temp FROM TABLE(address_ids);
-      dummy := delete_address(temp);
+      SELECT DISTINCT a.COLUMN_VALUE BULK COLLECT INTO temp
+      FROM TABLE(address_ids) a
+      LEFT JOIN property p ON p.val_address_id = a.COLUMN_VALUE
+      WHERE p.val_address_id IS NULL;
+
+      IF temp.COUNT > 0 THEN
+        dummy := delete_address(temp);
+      END IF;
     END IF;
 
     RETURN deleted_ids;
