@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        baseimage-tag: ["18-3.7"]
+        baseimage-tag: ["19-3.7"]
         variant: ["", "-alpine"]
     permissions:
       contents: read
