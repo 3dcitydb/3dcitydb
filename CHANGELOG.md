@@ -26,6 +26,8 @@
 - Fixed 2D spatial predicates failing on solids and multi-solids.
 - Fixed `citydb_pkg.delete_property` scanning the entire `property` table when deleting many nested properties.
 - Fixed `citydb_pkg.terminate_feature` scanning the entire `property` table when terminating many features.
+- Fixed `citydb_pkg.delete_feature` and `citydb_pkg.delete_property` deleting addresses that other features still
+  reference, which also removed the address properties of these features.
 - The upgrade now also applies schema changes of earlier releases that were missing from previous upgrade scripts,
   including the `envelope` type of the `feature_changelog` table, which could make the changelog trigger fail.
 

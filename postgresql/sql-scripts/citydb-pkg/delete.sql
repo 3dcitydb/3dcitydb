@@ -261,7 +261,11 @@ BEGIN
     PERFORM
       citydb_pkg.delete_address(array_agg(a.a_id))
     FROM
-      (SELECT DISTINCT unnest(address_ids) AS a_id) a;
+      (SELECT DISTINCT unnest(address_ids) AS a_id) a
+    LEFT JOIN
+      property p
+      ON p.val_address_id = a.a_id
+    WHERE p.val_address_id IS NULL;
   END IF;
 
   RETURN QUERY
