@@ -10,7 +10,7 @@ permissions:
 
 env:
   IMAGE_NAME: 3dcitydb-pg
-  LATEST_BASEIMAGE: '18-3.7'
+  LATEST_BASEIMAGE: '19-3.7'
 
 jobs:
   build-push:

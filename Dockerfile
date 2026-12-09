@@ -5,7 +5,7 @@
 
 # Fetch & build stage #########################################################
 # ARGS
-ARG BASEIMAGE_TAG='18-3.7'
+ARG BASEIMAGE_TAG='19-3.7'
 ARG BUILDER_IMAGE_TAG='25-jdk-noble'
 
 # Base image

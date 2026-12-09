@@ -10,6 +10,7 @@ DECLARE
   seq_name text;
   column_type text;
   upgrade_codelist_id bigint;
+  index_rename record;
 BEGIN
   FOR schema_name IN
     SELECT nspname FROM pg_catalog.pg_class c
@@ -507,8 +508,16 @@ BEGIN
 
     -- change of version 5.1.1
     RAISE NOTICE 'Renaming primary keys of "codelist" and "codelist_entry" ...';
-    EXECUTE format('ALTER INDEX IF EXISTS %I.codelist_pkey RENAME TO codelist_pk', schema_name);
-    EXECUTE format('ALTER INDEX IF EXISTS %I.codelist_entry_pkey RENAME TO codelist_entry_pk', schema_name);
+    FOR index_rename IN
+      SELECT * FROM (VALUES
+        ('codelist_pkey', 'codelist_pk'),
+        ('codelist_entry_pkey', 'codelist_entry_pk')
+      ) AS v(old_name, new_name)
+    LOOP
+      IF to_regclass(format('%I.%I', schema_name, index_rename.old_name)) IS NOT NULL THEN
+        EXECUTE format('ALTER INDEX %I.%I RENAME TO %I', schema_name, index_rename.old_name, index_rename.new_name);
+      END IF;
+    END LOOP;
 
     -- change of version 5.1.2
     RAISE NOTICE 'Setting minimum value of sequences to 1 ...';
@@ -553,12 +562,20 @@ BEGIN
       END IF;
 
       EXECUTE format('ALTER INDEX %I.feature_changelog_pk RESET (fillfactor)', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_fkx1 RENAME TO feature_changelog_feature_fkx', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_fkx2 RENAME TO feature_changelog_objectclass_inx', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_inx1 RENAME TO feature_changelog_objectid_inx', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_inx2 RENAME TO feature_changelog_identifier_inx', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_inx3 RENAME TO feature_changelog_transaction_date_inx', schema_name);
-      EXECUTE format('ALTER INDEX IF EXISTS %I.feature_changelog_spx RENAME TO feature_changelog_envelope_spx', schema_name);
+      FOR index_rename IN
+        SELECT * FROM (VALUES
+          ('feature_changelog_fkx1', 'feature_changelog_feature_fkx'),
+          ('feature_changelog_fkx2', 'feature_changelog_objectclass_inx'),
+          ('feature_changelog_inx1', 'feature_changelog_objectid_inx'),
+          ('feature_changelog_inx2', 'feature_changelog_identifier_inx'),
+          ('feature_changelog_inx3', 'feature_changelog_transaction_date_inx'),
+          ('feature_changelog_spx', 'feature_changelog_envelope_spx')
+        ) AS v(old_name, new_name)
+      LOOP
+        IF to_regclass(format('%I.%I', schema_name, index_rename.old_name)) IS NOT NULL THEN
+          EXECUTE format('ALTER INDEX %I.%I RENAME TO %I', schema_name, index_rename.old_name, index_rename.new_name);
+        END IF;
+      END LOOP;
       EXECUTE format('ALTER INDEX %I.feature_changelog_transaction_date_inx SET (fillfactor = 100)', schema_name);
     END IF;
   END LOOP;

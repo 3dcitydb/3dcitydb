@@ -47,6 +47,7 @@ The 3D City Database has been realized as a database schema for PostgreSQL/PostG
    The [citydb-tool](https://github.com/3dcitydb/citydb-tool) allows the on-the-fly
    upgrade of CityGML 2.0 / 1.0 datasets during import to CityGML 3.0 and the downgrade 
    of stored CityGML 3.0 datasets in the database to CityGML 2.0 or 1.0 files.
+ * The [citydb-3dtiler](https://github.com/3dcitydb/citydb-3dtiler) generates 3D Tiles (v1.0 and v1.1) from the features stored in the 3D City Database for visualization in web-based 3D viewers.
 
 The 3D City Database comes as a collection of SQL scripts that allow for creating and 
 dropping database instances. Different versions of automatically generated Docker containers are
@@ -57,17 +58,15 @@ is provided to build such an image yourself.
 Who is using the 3D City Database?
 ----------------------------------
 
-The 3DCityDB V5 has just been released and we expect that most users of the earlier
-version (V4) will migrate to the new version sometime in the future. Note, that the 
-earlier version V4 is still working, 
-[available](https://github.com/3dcitydb/3dcitydb/tree/3dcitydb-v4), and will also still
-be supported for some time in the next 1-2 years. However, we recommend to start new projects 
+The 3DCityDB V5 is the current major version, and we expect that most users of the earlier
+version (V4) will migrate to the new version eventually. Note that the earlier version V4 is still working, 
+[available](https://github.com/3dcitydb/3dcitydb/tree/3dcitydb-v4), but we recommend starting new projects 
 using the new version V5. V4 of the 3D City Database is in use in real life production systems in 
 many places around the world such as Berlin, Potsdam, Hamburg, Munich, Frankfurt, Dresden, 
 Rotterdam, Vienna, Helsinki, Singapore, Zurich and is also being used in a number of research projects.
 
 The companies [Virtual City Systems](https://vc.systems/) and [M.O.S.S.](https://www.moss.de/), 
-who are also partners in development, use the 3D City Database at the core of their 
+who are core partners in development, use the 3D City Database at the core of their 
 commercial products and services to create, maintain, visualize, transform, and export 
 virtual 3D city models. Furthermore, the state mapping agencies of the federal states in Germany 
 store and manage the nation-wide collected 3D city models (including approx. 56 million building models
@@ -89,7 +88,7 @@ See the `LICENSE` file for more details.
 
 Latest release
 --------------
-The latest stable release of the 3D City Database is 5.1.4.
+The latest stable release of the 3D City Database is 5.2.0.
 
 You can download the latest release as well as previous releases from the
 [releases section](https://github.com/3dcitydb/3dcitydb/releases).
@@ -121,41 +120,18 @@ The following Open Access papers on the 3DCityDB have been published:
 
 Database setup
 --------------
-To create a new database instance of the 3D City Database, download and unzip the
+To create a new database instance of the 3D City Database, download the
 latest release from the [releases section](https://github.com/3dcitydb/3dcitydb/releases)
 or [build](https://github.com/3dcitydb/3dcitydb#building) the database scripts
-from source. Afterwards, simply execute the `create-db.bat` batch script
-under Windows respectively the `create-db.sh` shell script under UNIX/Linux/MacOS
-environments. These scripts are available for PostgreSQL with PostGIS extension
-and for Oracle. They can be found in the subfolders "3dcitydb/postgresql/shell-scripts"
-and "3dcitydb/oracle/shell-scripts", each of which contains a "windows" and a "unix" folder.
+from source. Edit the `connection-details` script with your database connection,
+then run `create-db.bat` on Windows or `create-db.sh` on UNIX/Linux/MacOS.
+The scripts are located in `postgresql/shell-scripts` for PostgreSQL and
+`oracle/shell-scripts` for Oracle, each of which contains a `windows` and a `unix` folder.
 
-The connection details for your database account have to be edited in the
-`connection-details` script prior to running the `create-db` script (or any
-other shell script provided in these folders).
-
-The shell scripts can usually be executed on double click. For some UNIX/Linux
-distributions, you will have to run the script from within a shell environment.
-Please open your favorite shell and first check whether execution rights are
-correctly set for the script.
-
-To make the script executable for the owner of the file, enter the following:
-
-    chmod u+x create-db.sh
-
-Afterwards, simply run the script by the following command:
-
-    ./create-db.sh
-
-The setup procedure requires the following mandatory user inputs:
-1) Spatial Reference System ID (SRID) to be used for all geometry objects,
-2) EPSG code of the height system (optional),
-3) String encoding of the SRS used for the gml:srsName attribute in CityGML exports.
-
-Afterwards, the script will start the setup procedure and invoke additional
-SQL scripts in the background. Please refer to the 
-[user manual](https://docs.3dcitydb.org/latest/first-steps/)
-of the 3D City Database for a comprehensive step-by-step guide.
+The setup asks for the SRID (mandatory), the EPSG code of the height system (optional),
+and the SRS name used in CityGML exports. For a step-by-step guide, see the
+[first steps](https://docs.3dcitydb.org/latest/first-steps/) in the
+[user manual](https://docs.3dcitydb.org/latest/).
 
 Database deletion
 -----------------
@@ -230,22 +206,6 @@ The 3D City Database V5 has been developed by and with the support from the foll
 * [Zentrum für Geodäsie und Geoinformatik, Hochschule für Technik Stuttgart](https://www.hft-stuttgart.de/p/zhihang-yao)
 * [LIST Eco GmbH & Co. KG, Köln-Ehrenfeld](https://www.list-eco.de/)
 * [Oracle Global Services Deutschland GmbH](https://www.oracle.com/de/)
-
-Further plans
--------------
-We are currently working on a couple of things and functionalities, that are intended to be provided in the future:
-
-* Support for a tool to export visualization data in the form of 3DTiles. For that purpose we are 
-  currently customizing the third-party Open Source tool [pg2b3dm](https://github.com/Geodan/pg2b3dm) 
-  developed by Bert Temme to directly work on the 3DCityDB V5. The tool will be provided as a customized 
-  Docker container, too.
-* Inclusion of the recently released 
-  [3DCityDB Web Map Client 2.0.0](https://github.com/3dcitydb/3dcitydb-web-map) as part of the 
-  new 3DCityDB V5 software package together with the visualization tool mentioned above
-* Collaboration with Giorgio Agugiaro from TU Delft on getting the 
-  [QGIS plugin for 3DCityDB V4](https://github.com/tudelft3d/3DCityDB-Tools-for-QGIS) upgraded
-  to V5. (In fact, Giorgio and his team are already working on this)
-* Support for the CityGML 3.0 modules Versioning and Pointcloud in the citydb-tool
 
 More information on CityGML
 ---------------------------
