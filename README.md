@@ -169,6 +169,10 @@ AI provider is up to you: create a credential and a profile with `DBMS_CLOUD_AI`
 needed, a DBA can restrict this access to specific hosts with `DBMS_NETWORK_ACL_ADMIN`. The option needs internet
 access on first start to download the certificates.
 
+Select AI only knows the structure of the tables, not how the 3DCityDB stores feature types and properties
+in them. The function `citydb_schema.build_context` adds this knowledge to a question in natural language. Pass
+its result as prompt to `DBMS_CLOUD_AI.GENERATE` to have the question translated into SQL.
+
 Please note that the option `ENABLE_DBMS_CLOUD` is not supported for the lite base images of Oracle AI Database.
 
 A comprehensive documentation on how to use the 3D City Database with Docker can be found in the
