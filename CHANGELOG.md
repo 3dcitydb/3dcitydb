@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-09
+
 ### Added
 - Added `minOccurs` and `maxOccurs` multiplicity attributes to properties in the JSON schema mapping.
   `minOccurs` defaults to `0`; omitting `maxOccurs` denotes an unbounded maximum.
@@ -103,7 +105,8 @@ the [user manual](https://3dcitydb.github.io/3dcitydb-mkdocs/) for complete docu
 The changelog of previous 3D City Database releases before version 5.0 is available
 [here](https://github.com/3dcitydb/3dcitydb/tree/3dcitydb-v4/CHANGES.md).
 
-[Unreleased]: https://github.com/3dcitydb/3dcitydb/compare/v5.1.4..HEAD
+[Unreleased]: https://github.com/3dcitydb/3dcitydb/compare/v5.2.0..HEAD
+[5.2.0]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.2.0
 [5.1.4]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.1.4
 [5.1.3]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.1.3
 [5.1.2]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.1.2
