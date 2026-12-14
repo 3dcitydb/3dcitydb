@@ -176,10 +176,10 @@ CREATE OR REPLACE FUNCTION citydb_pkg.set_current_schema(
   local BOOLEAN DEFAULT true) RETURNS SETOF VOID AS
 $body$
 BEGIN
-  PERFORM set_config('search_path', format('%I, citydb_pkg, public', schema_name), local);
+  PERFORM set_config('search_path', format('%I, citydb_pkg, public', schema_name), COALESCE(local, true));
 END;
 $body$
-LANGUAGE plpgsql STRICT;
+LANGUAGE plpgsql;
 
 /*****************************************************************
 * schema_exists
