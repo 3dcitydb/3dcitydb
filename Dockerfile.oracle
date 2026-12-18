@@ -1,0 +1,49 @@
+# 3DCityDB Oracle Dockerfile ##################################################
+#   Official website    https://www.3dcitydb.org
+#   GitHub              https://github.com/3dcitydb
+###############################################################################
+
+# Fetch & build stage #########################################################
+# ARGS
+ARG BASEIMAGE_NAME='container-registry.oracle.com/database/free'
+ARG BASEIMAGE_TAG='23.26.3.0'
+ARG BUILDER_IMAGE_TAG='21-jdk-jammy'
+
+# Base image
+FROM eclipse-temurin:${BUILDER_IMAGE_TAG} AS builder
+
+# Copy source code
+WORKDIR /build
+COPY . /build
+
+# Build
+RUN chmod u+x ./gradlew && ./gradlew installDist
+
+# Make scripts executable
+RUN chmod +x /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh \
+    /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/install-dbms-cloud.sh
+
+# Runtime stage ###############################################################
+# Base image
+FROM ${BASEIMAGE_NAME}:${BASEIMAGE_TAG} AS runtime
+
+# Set 3DCityDB version
+ARG CITYDB_VERSION
+ENV CITYDB_VERSION=${CITYDB_VERSION}
+
+# Copy SQL scripts
+WORKDIR /3dcitydb
+COPY --from=builder /build/build/install/3dcitydb/version.txt .
+COPY --from=builder /build/build/install/3dcitydb/oracle/sql-scripts .
+COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/3dcitydb-initdb.sh /opt/oracle/scripts/startup/
+
+# Place the DBMS_CLOUD scripts outside startup
+# (so they are NOT auto-executed by Oracle; only used when ENABLE_DBMS_CLOUD=true)
+RUN mkdir -p /opt/oracle/3dcitydb-custom
+COPY --from=builder /build/build/install/3dcitydb/oracle/docker-scripts/dbms-cloud/ /opt/oracle/3dcitydb-custom/
+
+# Set labels
+LABEL maintainer="Karin Patenge"
+LABEL maintainer.email="karin.patenge(at)oracle.com"
+LABEL maintainer.organization="Oracle Global Services Deutschland GmbH"
+LABEL source.repo="https://github.com/3dcitydb/3dcitydb"

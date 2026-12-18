@@ -19,14 +19,15 @@ virtual 3D city models issued by the [Open Geospatial Consortium (OGC)](https://
 Compared to the earlier versions of the 3DCityDB (V4), more generic mapping rules have been
 applied resulting in a significant reduction of the number of database tables.
 Furthermore, geometry objects are now directly mapped onto corresponding data types 
-provided by PostGIS; i.e. Solid, MultiSurface, CompositeSurfaces, TINs, etc. are no longer
+provided by PostGIS or Oracle Spatial; i.e. Solid, MultiSurface, CompositeSurfaces, TINs, etc. are no longer
 split into their individual polygons stored as separate rows as it was done in 3DCityDB V4. 
 This makes it much easier to express spatial queries in SQL, faster to evaluate such queries, 
 and also to directly connect to the 3DCityDB from geoinformation systems 
 like QGIS or ArcGIS and utilize the spatial objects. Overview of the 
-[relational schema of 3DCityDB V5](postgresql/db-schema/3dcitydb-schema.pdf).
+relational schema of 3DCityDB V5 for [PostgreSQL](postgresql/db-schema/3dcitydb-schema.pdf)
+and [Oracle](oracle/db-schema/3dcitydb-schema.pdf).
 
-The 3D City Database has been realized as a PostgreSQL/PostGIS database schema with a collection of pgSQL utility functions, supporting following key features:
+The 3D City Database has been realized as a database schema for PostgreSQL/PostGIS and Oracle with a collection of utility functions (PL/pgSQL functions and PL/SQL packages, respectively), supporting following key features:
 
  * Full support for CityGML versions 3.0, 2.0 and 1.0
  * Complex thematic modelling including support for Application Domain Extensions (ADE). 
@@ -51,7 +52,8 @@ The 3D City Database has been realized as a PostgreSQL/PostGIS database schema w
 The 3D City Database comes as a collection of SQL scripts that allow for creating and 
 dropping database instances. Different versions of automatically generated Docker containers are
 available. They allow for an immediate launching of a PostgreSQL/PostGIS database with 
-preinstalled 3DCityDB data schema and scripts by a single command.
+preinstalled 3DCityDB data schema and scripts by a single command. For Oracle, a Docker file
+is provided to build such an image yourself.
 
 Who is using the 3D City Database?
 ----------------------------------
@@ -93,9 +95,10 @@ You can download the latest release as well as previous releases from the
 
 System requirements
 -------------------
-Setting up an instance of the 3D City Database requires an existing installation of a PostgreSQL database. Currently, only following database versions are supported:
+Setting up an instance of the 3D City Database requires an existing installation of a PostgreSQL or Oracle database. Currently, only following database versions are supported:
 
 * PostgreSQL >= 15 with PostGIS >= 3.3
+* Oracle AI Database 26ai
 
 It is recommended that you always install the latest patches, minor releases, and security updates for your
 database system. Database versions that have reached end-of-life are no longer supported by the 3D City Database.
@@ -105,10 +108,15 @@ Documentation and literature
 A complete and comprehensive user manual on the 3D City Database V5 and its tools is
 available [online](https://docs.3dcitydb.org/).
 
-An Open Access paper on the 3DCityDB (version 4) has been published in the International
-Journal on Open Geospatial Data, Software and Standards 3 (5), 2018: 
-[Z. Yao, C. Nagel, F. Kunde, G. Hudra, P. Willkomm, A. Donaubauer, T. Adolphi, T. H. Kolbe: 3DCityDB - a 3D geodatabase solution for the management, analysis, and visualization of semantic 3D city models based on CityGML](https://doi.org/10.1186/s40965-018-0046-7). 
-Please use this reference when citing the 3DCityDB project.
+The following Open Access papers on the 3DCityDB have been published:
+
+* 3DCityDB V5: ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial Information Sciences, X-4/W6-2025, 241–248, 2025:
+  [Z. Yao, C. Nagel, M. Kendir, B. Willenborg, T. H. Kolbe: The New 3D City Database 5.0 - Advancing 3D City Data Management based on CityGML 3.0](https://doi.org/10.5194/isprs-annals-X-4-W6-2025-241-2025).
+  Please use this reference when citing the 3DCityDB project.
+* Oracle support for 3DCityDB V5: The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences, L-4/W2-2026, 253–259, 2026:
+  [Z. Yao, K. Patenge, H. Gong, C. Nagel, T. H. Kolbe: Extending 3DCityDB with Oracle AI Database Support and LLM-Based Natural Language Interfaces](https://doi.org/10.5194/isprs-archives-L-4-W2-2026-253-2026).
+* 3DCityDB V4: International Journal on Open Geospatial Data, Software and Standards 3 (5), 2018:
+  [Z. Yao, C. Nagel, F. Kunde, G. Hudra, P. Willkomm, A. Donaubauer, T. Adolphi, T. H. Kolbe: 3DCityDB - a 3D geodatabase solution for the management, analysis, and visualization of semantic 3D city models based on CityGML](https://doi.org/10.1186/s40965-018-0046-7).
 
 Database setup
 --------------
@@ -117,8 +125,8 @@ latest release from the [releases section](https://github.com/3dcitydb/3dcitydb/
 or [build](https://github.com/3dcitydb/3dcitydb#building) the database scripts
 from source. Edit the `connection-details` script with your database connection,
 then run `create-db.bat` on Windows or `create-db.sh` on UNIX/Linux/MacOS.
-The scripts are located in `postgresql/shell-scripts/windows` and
-`postgresql/shell-scripts/unix`.
+The scripts are located in `postgresql/shell-scripts` for PostgreSQL and
+`oracle/shell-scripts` for Oracle, each of which contains a `windows` and a `unix` folder.
 
 The setup asks for the SRID (mandatory), the EPSG code of the height system (optional),
 and the SRS name used in CityGML exports. For a step-by-step guide, see the
@@ -140,6 +148,28 @@ yourself using one of the provided Docker files or use a pre-built PostgreSQL im
 [https://hub.docker.com/r/3dcitydb/3dcitydb-pg](https://hub.docker.com/r/3dcitydb/3dcitydb-pg) 
 or from Github container registry at 
 [https://github.com/orgs/3dcitydb/packages?ecosystem=container](https://github.com/orgs/3dcitydb/packages?ecosystem=container).
+
+Pre-built images are not provided for Oracle. Instead, you can build an image yourself using the
+`Dockerfile.oracle` file, which requires access to the Oracle Container Registry:
+
+    docker build -f Dockerfile.oracle -t 3dcitydb-oracle .
+
+By default, the image is based on Oracle AI Database 26ai Free (`23.26.3.0`). Please use the build arguments
+`BASEIMAGE_NAME` and `BASEIMAGE_TAG` to choose a different base image. For example, to build on the
+Enterprise Edition:
+
+    docker build -f Dockerfile.oracle -t 3dcitydb-oracle \
+      --build-arg BASEIMAGE_NAME=container-registry.oracle.com/database/enterprise \
+      --build-arg BASEIMAGE_TAG=latest .
+
+To use Select AI with the 3DCityDB, start the container with `ENABLE_DBMS_CLOUD=true`. This installs the
+`DBMS_CLOUD` packages, including `DBMS_CLOUD_AI`, creates the SSL wallet with the required certificates, grants
+the packages to the 3DCityDB user and allows this user to connect to any host over HTTPS (port 443). Choosing an
+AI provider is up to you: create a credential and a profile with `DBMS_CLOUD_AI` as the 3DCityDB user. If
+needed, a DBA can restrict this access to specific hosts with `DBMS_NETWORK_ACL_ADMIN`. The option needs internet
+access on first start to download the certificates.
+
+Please note that the option `ENABLE_DBMS_CLOUD` is not supported for the lite base images of Oracle AI Database.
 
 A comprehensive documentation on how to use the 3D City Database with Docker can be found in the
 [online user manual](https://docs.3dcitydb.org/latest/3dcitydb/docker/).
@@ -175,6 +205,7 @@ The 3D City Database V5 has been developed by and with the support from the foll
 * [M.O.S.S. Computer Grafik Systeme GmbH, Taufkirchen](https://www.moss.de/)
 * [Zentrum für Geodäsie und Geoinformatik, Hochschule für Technik Stuttgart](https://www.hft-stuttgart.de/p/zhihang-yao)
 * [LIST Eco GmbH & Co. KG, Köln-Ehrenfeld](https://www.list-eco.de/)
+* [Oracle Global Services Deutschland GmbH](https://www.oracle.com/de/)
 
 More information on CityGML
 ---------------------------

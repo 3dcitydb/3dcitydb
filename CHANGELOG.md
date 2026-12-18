@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+- **Highlight**: Added support for Oracle AI Database 26ai as a second database system alongside
+  PostgreSQL/PostGIS.
+- 
 ### Fixed
 - Fixed functions taking a schema name running on the current schema when the schema name is `NULL`. They now raise
   an error.
