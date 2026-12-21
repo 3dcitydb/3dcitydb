@@ -3,12 +3,9 @@
 ## [Unreleased]
 
 ### Changed
-- **Breaking**: The `citydb_pkg.terminate_feature` variants with a `schema_name` parameter require the `metadata`
-  argument; pass `'{}'` if no metadata is to be set. With a default, a call with the metadata as an untyped string
-  literal, such as `terminate_feature(123, '{"lineage": "x"}')`, took the metadata as schema name.
-- `citydb_pkg.set_current_schema` no longer changes the `search_path` for the current transaction if it already
-  starts with the requested schema and `citydb_pkg` and contains `public`. The functions calling it therefore no longer
-  make clients and the server discard prepared statements and their plans in every transaction.
+- **Breaking**: `citydb_pkg.terminate_feature` with `schema_name` requires the `metadata` argument, so that untyped
+  metadata literals are no longer taken as schema name.
+- `citydb_pkg.set_current_schema` skips changing an already matching `search_path`, which keeps prepared statements.
 
 ### Fixed
 - Fixed functions taking a schema name running on the current schema when the schema name is `NULL`. They now raise
