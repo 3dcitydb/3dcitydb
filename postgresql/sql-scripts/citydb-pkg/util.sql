@@ -168,6 +168,9 @@ LANGUAGE plpgsql STABLE;
 /*****************************************************************
 * set_current_schema
 *
+* A transaction-local change is skipped if the search_path already starts with the schema and citydb_pkg and
+* contains public. A change makes clients and the server discard prepared statements and their plans.
+*
 * @param schema_name Name of schema to set as the current 3DCityDB schema
 * @param local Scope of the change: true = transaction-local (default), false = session-wide
 ******************************************************************/
@@ -176,7 +179,11 @@ CREATE OR REPLACE FUNCTION citydb_pkg.set_current_schema(
   local BOOLEAN DEFAULT true) RETURNS SETOF VOID AS
 $body$
 BEGIN
-  PERFORM set_config('search_path', format('%I, citydb_pkg, public', schema_name), COALESCE(local, true));
+  IF NOT COALESCE(local, true)
+     OR (current_schemas(false))[1:2] IS DISTINCT FROM ARRAY[schema_name, 'citydb_pkg']::name[]
+     OR NOT 'public' = ANY (current_schemas(false)) THEN
+    PERFORM set_config('search_path', format('%I, citydb_pkg, public', schema_name), COALESCE(local, true));
+  END IF;
 END;
 $body$
 LANGUAGE plpgsql;

@@ -965,8 +965,10 @@ LANGUAGE plpgsql STRICT;
 
 /******************************************************************
 * terminate features based on an id array and schema name
+* metadata has no default: with a default, a call with two arguments and the metadata as an untyped string literal
+* would resolve to this function and take the metadata as schema name
 ******************************************************************/
-CREATE OR REPLACE FUNCTION citydb_pkg.terminate_feature(pid_array bigint[], schema_name TEXT, metadata JSONB DEFAULT '{}') RETURNS SETOF BIGINT AS
+CREATE OR REPLACE FUNCTION citydb_pkg.terminate_feature(pid_array bigint[], schema_name TEXT, metadata JSONB) RETURNS SETOF BIGINT AS
 $body$
 BEGIN
   PERFORM citydb_pkg.set_current_schema(schema_name);
@@ -988,9 +990,9 @@ $body$
 LANGUAGE plpgsql STRICT;
 
 /******************************************************************
-* terminate a feature based on an id and schema name
+* terminate a feature based on an id and schema name (metadata has no default, see above)
 ******************************************************************/
-CREATE OR REPLACE FUNCTION citydb_pkg.terminate_feature(pid bigint, schema_name TEXT, metadata JSONB DEFAULT '{}') RETURNS BIGINT AS
+CREATE OR REPLACE FUNCTION citydb_pkg.terminate_feature(pid bigint, schema_name TEXT, metadata JSONB) RETURNS BIGINT AS
 $body$
 BEGIN
   PERFORM citydb_pkg.set_current_schema(schema_name);
