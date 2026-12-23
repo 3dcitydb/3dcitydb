@@ -288,13 +288,14 @@ DECLARE
 BEGIN
   current_ids := visited_ids || pid_array;
 
+  -- only for feature references, whose val_feature_id is already null if the feature was deleted
   -- parents are looked up by index per property to avoid scanning the property table
   WITH parent_refs AS (
     SELECT
       c.id, citydb_pkg.delete_property_internal(ARRAY[p.id], current_ids)
     FROM
       property c
-    INNER JOIN unnest($1) AS a(a_id) ON c.id = a.a_id
+    INNER JOIN unnest($1) AS a(a_id) ON c.id = a.a_id AND c.val_relation_type IS NOT NULL
     CROSS JOIN LATERAL (
       SELECT
         p.id

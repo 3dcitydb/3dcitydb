@@ -10,6 +10,8 @@
 ### Fixed
 - Fixed functions taking a schema name running on the current schema when the schema name is `NULL`. They now raise
   an error.
+- Fixed `citydb_pkg.delete_property` also deleting the parent of a property with the same name, such as `core:area`, if
+  the property is not a feature reference.
 
 ## [5.2.0] - 2026-12-09
 
