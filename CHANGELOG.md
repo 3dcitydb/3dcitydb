@@ -12,6 +12,8 @@
   an error.
 - Fixed `citydb_pkg.delete_property` also deleting the parent of a property with the same name, such as `core:area`, if
   the property is not a feature reference.
+- Fixed the schema mapping of `QualifiedArea` and `QualifiedVolume` lacking the joins of their properties, so that
+  filters on `core:area` and `core:volume` did not find the stored values.
 
 ## [5.2.0] - 2026-12-09
 

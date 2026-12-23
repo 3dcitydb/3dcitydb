@@ -12,7 +12,12 @@
       "description": "Specifies the value of the QualifiedVolume.",
       "type": "core:Measure",
       "minOccurs": 1,
-      "maxOccurs": 1
+      "maxOccurs": 1,
+      "join": {
+        "table": "property",
+        "fromColumn": "id",
+        "toColumn": "parent_id"
+      }
     },
     {
       "name": "typeOfVolume",
@@ -20,7 +25,12 @@
       "description": "Indicates the specific type of the QualifiedVolume.",
       "type": "core:Code",
       "minOccurs": 1,
-      "maxOccurs": 1
+      "maxOccurs": 1,
+      "join": {
+        "table": "property",
+        "fromColumn": "id",
+        "toColumn": "parent_id"
+      }
     }
   ]
 }

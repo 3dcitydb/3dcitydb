@@ -35,6 +35,14 @@ END AS do_action
 \gset
 \ir :do_action
 
+-- check upgrade to 5.2.1
+SELECT CASE
+  WHEN :current_major = 5 AND (:current_minor < 2 OR (:current_minor = 2 AND :current_revision < 1)) THEN 'upgrade-5.2.1.sql'
+  ELSE '../util/do-nothing.sql'
+END AS do_action
+\gset
+\ir :do_action
+
 \echo 'Upgrading schema "citydb_pkg" ...'
 
 DO $$
