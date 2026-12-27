@@ -86,7 +86,7 @@ See the `LICENSE` file for more details.
 
 Latest release
 --------------
-The latest stable release of the 3D City Database is 5.2.0.
+The latest stable release of the 3D City Database is 5.2.1.
 
 You can download the latest release as well as previous releases from the
 [releases section](https://github.com/3dcitydb/3dcitydb/releases).

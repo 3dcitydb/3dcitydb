@@ -2,10 +2,13 @@
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-12-27
+
 ### Changed
 - **Breaking**: `citydb_pkg.terminate_feature` with `schema_name` requires the `metadata` argument, so that untyped
   metadata literals are no longer taken as schema name.
-- `citydb_pkg.set_current_schema` skips changing an already matching `search_path`, which keeps prepared statements.
+- `citydb_pkg.set_current_schema` no longer changes the `search_path` for the current transaction if it already
+  matches, so that query plans can be reused.
 
 ### Fixed
 - Fixed functions taking a schema name running on the current schema when the schema name is `NULL`. They now raise
@@ -118,7 +121,8 @@ the [user manual](https://3dcitydb.github.io/3dcitydb-mkdocs/) for complete docu
 The changelog of previous 3D City Database releases before version 5.0 is available
 [here](https://github.com/3dcitydb/3dcitydb/tree/3dcitydb-v4/CHANGES.md).
 
-[Unreleased]: https://github.com/3dcitydb/3dcitydb/compare/v5.2.0..HEAD
+[Unreleased]: https://github.com/3dcitydb/3dcitydb/compare/v5.2.1..HEAD
+[5.2.1]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.2.1
 [5.2.0]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.2.0
 [5.1.4]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.1.4
 [5.1.3]: https://github.com/3dcitydb/3dcitydb/releases/tag/v5.1.3
