@@ -17,6 +17,7 @@
   the property is not a feature reference.
 - Fixed the schema mapping of `QualifiedArea` and `QualifiedVolume` lacking the joins of their properties, so that
   filters on `core:area` and `core:volume` did not find the stored values.
+- Fixed the schema mapping of `CityObjectGroup` lacking `maxOccurs` for the deprecated `geometry` property.
 
 ## [5.2.0] - 2026-12-09
 

@@ -42,7 +42,8 @@
       "namespace": "http://3dcitydb.org/3dcitydb/deprecated/5.0",
       "description": "Relates to a 3D geometry that represents the CityObjectGroup. Deprecated since CityGML 3.0.",
       "type": "core:GeometryProperty",
-      "target": "core:AbstractGeometry"
+      "target": "core:AbstractGeometry",
+      "maxOccurs": 1
     }
   ]
 }
