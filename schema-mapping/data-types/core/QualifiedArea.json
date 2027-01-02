@@ -12,12 +12,7 @@
       "description": "Specifies the value of the QualifiedArea.",
       "type": "core:Measure",
       "minOccurs": 1,
-      "maxOccurs": 1,
-      "join": {
-        "table": "property",
-        "fromColumn": "id",
-        "toColumn": "parent_id"
-      }
+      "maxOccurs": 1
     },
     {
       "name": "typeOfArea",
@@ -25,12 +20,7 @@
       "description": "Indicates the specific type of the QualifiedArea.",
       "type": "core:Code",
       "minOccurs": 1,
-      "maxOccurs": 1,
-      "join": {
-        "table": "property",
-        "fromColumn": "id",
-        "toColumn": "parent_id"
-      }
+      "maxOccurs": 1
     }
   ]
 }

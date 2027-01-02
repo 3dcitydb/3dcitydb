@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-## [5.2.1] - 2026-12-27
+## [5.2.1] - 2027-01-02
 
 ### Changed
 - **Breaking**: `citydb_pkg.terminate_feature` with `schema_name` requires the `metadata` argument, so that untyped
@@ -13,10 +13,8 @@
 ### Fixed
 - Fixed functions taking a schema name running on the current schema when the schema name is `NULL`. They now raise
   an error.
-- Fixed `citydb_pkg.delete_property` also deleting the parent of a property with the same name, such as `core:area`, if
-  the property is not a feature reference.
-- Fixed the schema mapping of `QualifiedArea` and `QualifiedVolume` lacking the joins of their properties, so that
-  filters on `core:area` and `core:volume` did not find the stored values.
+- Fixed `citydb_pkg.delete_property` also deleting the parent of a property with the same name if the property is not a
+  feature reference.
 - Fixed the schema mapping of `CityObjectGroup` lacking `maxOccurs` for the deprecated `geometry` property.
 
 ## [5.2.0] - 2026-12-09
